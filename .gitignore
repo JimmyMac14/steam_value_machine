@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.pytest_cache/
+
+# Local data: API cache, personal ratings, fitted taste weights
+.svm_cache/
+my_ratings.json
+taste_weights.json
