@@ -39,6 +39,17 @@ class TestEffectiveHours:
         samples = [effective_hours(h) for h in range(0, 500, 7)]
         assert samples == sorted(samples)
 
+    def test_max_hours_truncates_before_curve(self):
+        # A 250h grind credited as if you stop at 40h: 25 + 0.5 * 15
+        assert effective_hours(250, max_hours=40) == pytest.approx(32.5)
+        assert effective_hours(250, max_hours=40) == effective_hours(40)
+
+    def test_max_hours_no_effect_on_short_games(self):
+        assert effective_hours(10, max_hours=40) == effective_hours(10)
+
+    def test_max_hours_none_is_default(self):
+        assert effective_hours(250, max_hours=None) == effective_hours(250)
+
 
 class TestEngagement:
     def test_empty_reviews_neutral(self):
@@ -117,3 +128,9 @@ class TestValueScore:
 
     def test_free_game_price_floor(self):
         assert value_score(10, 1.0, 1.0, 1.0, 0.0) == pytest.approx(10 / 0.99)
+
+    def test_max_hours_devalues_long_games(self):
+        marathon = value_score(250, 1.0, 1.0, 1.0, 20.0)
+        budgeted = value_score(250, 1.0, 1.0, 1.0, 20.0, max_hours=20)
+        assert budgeted == pytest.approx(1.0)  # 20 full-credit hours at $20
+        assert budgeted < marathon

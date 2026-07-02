@@ -67,13 +67,18 @@ class Review:
     playtime_minutes: float
 
 
-def effective_hours(hours: float) -> float:
+def effective_hours(hours: float, max_hours: float | None = None) -> float:
     """Diminishing-returns playtime credit.
 
     Full credit to 25h, 50% credit for 25-100h, 25% credit beyond 100h,
     capped at 120 effective hours. Punishes bloat so infinite grind
     games can't dominate the ranking.
+
+    max_hours truncates raw playtime before the curve applies: hours you
+    would never actually play earn no credit at all.
     """
+    if max_hours is not None:
+        hours = min(hours, max_hours)
     if hours <= 0:
         return 0.0
     eff = min(hours, FULL_CREDIT_HOURS)
@@ -148,7 +153,8 @@ def value_score(
     m: float,
     t: float,
     price_usd: float,
+    max_hours: float | None = None,
 ) -> float:
     """Final score = (H_eff * E * M * T) / P."""
     price = max(price_usd, FREE_PRICE_FLOOR)
-    return (effective_hours(hours) * e * m * t) / price
+    return (effective_hours(hours, max_hours) * e * m * t) / price

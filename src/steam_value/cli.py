@@ -107,7 +107,11 @@ def cmd_calibrate(args: argparse.Namespace) -> int:
 # --------------------------------------------------------------------- rank
 
 
-def score_app(appid: int, weights: dict | None) -> dict | None:
+def score_app(
+    appid: int,
+    weights: dict | None,
+    max_hours: float | None = None,
+) -> dict | None:
     """Score one wishlist app; None (with a stderr note) when unscorable."""
     details = steam_api.fetch_appdetails(appid)
     if details is None:
@@ -134,12 +138,12 @@ def score_app(appid: int, weights: dict | None) -> dict | None:
     e = scoring.engagement_multiplier(reviews)
     m = scoring.memorability_multiplier(reviews)
     t = taste.taste_multiplier(spy.tags if spy else [], weights)
-    score = scoring.value_score(hours, e, m, t, price)
+    score = scoring.value_score(hours, e, m, t, price, max_hours)
     return {
         "appid": appid,
         "name": details.name,
         "score": score,
-        "h_eff": scoring.effective_hours(hours),
+        "h_eff": scoring.effective_hours(hours, max_hours),
         "hours": hours,
         "e": e,
         "m": m,
@@ -173,7 +177,7 @@ def cmd_rank(args: argparse.Namespace) -> int:
     results = []
     for i, appid in enumerate(appids, 1):
         _status(f"[{i}/{len(appids)}] app {appid}")
-        row = score_app(appid, weights)
+        row = score_app(appid, weights, max_hours=args.max_hours)
         if row:
             results.append(row)
     results.sort(key=lambda r: -r["score"])
@@ -215,6 +219,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="steamid64, steamcommunity profile URL, or vanity name")
     p_rank.add_argument("--top", type=int, metavar="N", default=None,
                         help="only show the top N games")
+    p_rank.add_argument("--max-hours", type=float, metavar="N", default=None,
+                        help="ignore playtime beyond N hours - hours you'd "
+                             "never actually play earn no credit")
     fmt = p_rank.add_mutually_exclusive_group()
     fmt.add_argument("--json", action="store_true", help="output JSON")
     fmt.add_argument("--csv", action="store_true", help="output CSV")

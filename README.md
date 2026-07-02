@@ -60,10 +60,13 @@ unreleased, and delisted games are skipped (noted on stderr).
 Options:
 
 ```
---top N       only show the top N games
---json        machine-readable JSON instead of the table
---csv         CSV instead of the table
---no-color    plain table (also respects NO_COLOR)
+--top N        only show the top N games
+--max-hours N  ignore playtime beyond N hours (hours you'd never
+               actually play earn no credit; try 20-40 if long games
+               feel repetitive to you)
+--json         machine-readable JSON instead of the table
+--csv          CSV instead of the table
+--no-color     plain table (also respects NO_COLOR)
 ```
 
 The first run is slow — Steam throttles bursts, so requests are spaced
