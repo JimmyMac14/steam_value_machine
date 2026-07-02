@@ -138,12 +138,14 @@ def score_app(
     e = scoring.engagement_multiplier(reviews)
     m = scoring.memorability_multiplier(reviews)
     t = taste.taste_multiplier(spy.tags if spy else [], weights)
-    score = scoring.value_score(hours, e, m, t, price, max_hours)
+    r = scoring.review_score_multiplier(*steam_api.fetch_review_summary(appid))
+    score = scoring.value_score(hours, e, m, t, price, max_hours, r)
     return {
         "appid": appid,
         "name": details.name,
         "score": score,
         "h_eff": scoring.effective_hours(hours, max_hours),
+        "r": r,
         "hours": hours,
         "e": e,
         "m": m,

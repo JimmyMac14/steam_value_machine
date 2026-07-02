@@ -139,6 +139,19 @@ def memorability_multiplier(reviews: list[Review]) -> float:
     return max(1.0, min(2.0, m))
 
 
+def review_score_multiplier(total_positive: int, total_reviews: int) -> float:
+    """R in [0.6, 1.3] from the game's overall Steam review ratio.
+
+    Neutral at 80% positive (roughly the wishlist-typical baseline).
+    Smoothed toward 80% with 10 pseudo-reviews so tiny review counts
+    can't hit the extremes. Unknown/no reviews stays neutral at 1.0.
+    """
+    if total_reviews <= 0:
+        return 1.0
+    ratio = (total_positive + 8.0) / (total_reviews + 10.0)
+    return max(0.6, min(1.3, 1.0 + 1.5 * (ratio - 0.8)))
+
+
 def median_reviewer_hours(reviews: list[Review]) -> float:
     """Fallback H when SteamSpy has no median: median reviewer playtime."""
     played = [r.playtime_minutes for r in reviews if r.playtime_minutes > 0]
@@ -154,7 +167,8 @@ def value_score(
     t: float,
     price_usd: float,
     max_hours: float | None = None,
+    r: float = 1.0,
 ) -> float:
-    """Final score = (H_eff * E * M * T) / P."""
+    """Final score = (H_eff * E * M * T * R) / P."""
     price = max(price_usd, FREE_PRICE_FLOOR)
-    return (effective_hours(hours, max_hours) * e * m * t) / price
+    return (effective_hours(hours, max_hours) * e * m * t * r) / price

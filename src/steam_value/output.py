@@ -16,7 +16,7 @@ DIM = "\033[2m"
 BOLD = "\033[1m"
 RESET = "\033[0m"
 
-COLUMNS = ["rank", "name", "score", "H_eff", "E", "M", "T", "price", "discount"]
+COLUMNS = ["rank", "name", "score", "H_eff", "E", "M", "T", "R", "price", "discount"]
 
 
 def _use_color(no_color_flag: bool) -> bool:
@@ -38,6 +38,7 @@ def _row_dict(rank: int, r: dict) -> dict:
         "E": round(r["e"], 2),
         "M": round(r["m"], 2),
         "T": round(r["t"], 2),
+        "R": round(r["r"], 2),
         "price": round(r["price"], 2),
         "discount": r["discount_percent"],
     }
@@ -58,7 +59,7 @@ def render_csv(results: list[dict]) -> str:
 
 def render_table(results: list[dict], *, no_color: bool = False) -> str:
     color = _use_color(no_color)
-    headers = ["#", "Game", "Score", "H_eff", "E", "M", "T", "Price", "Off"]
+    headers = ["#", "Game", "Score", "H_eff", "E", "M", "T", "R", "Price", "Off"]
     rows = []
     for i, r in enumerate(results):
         d = _row_dict(i + 1, r)
@@ -70,6 +71,7 @@ def render_table(results: list[dict], *, no_color: bool = False) -> str:
             f"{d['E']:.2f}",
             f"{d['M']:.2f}",
             f"{d['T']:.2f}",
+            f"{d['R']:.2f}",
             f"${d['price']:.2f}",
             f"-{d['discount']}%" if d["discount"] else "",
         ])

@@ -133,6 +133,23 @@ def fetch_steamspy(appid: int) -> SpyDetails | None:
     )
 
 
+def fetch_review_summary(appid: int) -> tuple[int, int]:
+    """Overall (total_positive, total_reviews) across all Steam reviews.
+
+    Reads the same cached response as fetch_reviews, so it costs no
+    extra request. Returns (0, 0) when unavailable.
+    """
+    data = get_json(REVIEWS_URL.format(appid=appid))
+    if not isinstance(data, dict) or data.get("success") != 1:
+        return (0, 0)
+    summary = data.get("query_summary") or {}
+    try:
+        return (int(summary.get("total_positive") or 0),
+                int(summary.get("total_reviews") or 0))
+    except (TypeError, ValueError):
+        return (0, 0)
+
+
 def fetch_reviews(appid: int) -> list[Review]:
     """Up to 100 English reviews; empty list when there are none."""
     data = get_json(REVIEWS_URL.format(appid=appid))

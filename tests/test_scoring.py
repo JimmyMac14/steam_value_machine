@@ -6,6 +6,7 @@ from steam_value.scoring import (
     engagement_multiplier,
     median_reviewer_hours,
     memorability_multiplier,
+    review_score_multiplier,
     value_score,
 )
 
@@ -100,6 +101,31 @@ class TestMemorability:
                               + "word " * 300) for _ in range(10)]
         assert memorability_multiplier(slop) >= 1.0
         assert memorability_multiplier(legend) <= 2.0
+
+
+class TestReviewScoreMultiplier:
+    def test_no_reviews_neutral(self):
+        assert review_score_multiplier(0, 0) == 1.0
+
+    def test_eighty_percent_is_neutral(self):
+        assert review_score_multiplier(8000, 10000) == pytest.approx(1.0, abs=0.01)
+
+    def test_overwhelmingly_positive_boosts(self):
+        assert review_score_multiplier(97000, 100000) == pytest.approx(1.25, abs=0.01)
+
+    def test_mixed_reviews_penalize(self):
+        assert review_score_multiplier(5500, 10000) < 0.7
+
+    def test_bounds(self):
+        assert review_score_multiplier(100000, 100000) <= 1.3
+        assert review_score_multiplier(0, 100000) == 0.6
+
+    def test_small_samples_shrink_toward_neutral(self):
+        # 10/10 positive should score well below 97k/100k positive
+        small = review_score_multiplier(10, 10)
+        large = review_score_multiplier(97000, 100000)
+        assert small < large
+        assert small > 1.0
 
 
 class TestMedianReviewerHours:

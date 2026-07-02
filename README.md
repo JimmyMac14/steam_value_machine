@@ -6,7 +6,7 @@ what's actually worth buying — especially during sales.
 Each game gets a score:
 
 ```
-Score = (H_eff × E × M × T) / P
+Score = (H_eff × E × M × T × R) / P
 ```
 
 **Score 1.0 = a fair deal at $1 per ordinary hour of play.** Higher is
@@ -19,6 +19,7 @@ sale literally doubles a game's score — the same tool is a sale evaluator.
 | **E** | 0.5–3.0 | Engagement: how intense each hour is. Rate of "couldn't put it down" / "one more run" phrases in reviews, plus positive ratio, minus a bounce-rate penalty (reviewers who quit under an hour). |
 | **M** | 1.0–2.0 | Memorability: whether the game keeps paying off after you stop. Retrospective review language ("masterpiece", "months later") plus median review length as an effort proxy. |
 | **T** | 0.4–2.0 | Personal taste: ridge regression of *your* 0–10 ratings against each game's top Steam tags. T = predicted rating / 5. Neutral 1.0 until you calibrate. |
+| **R** | 0.6–1.3 | Overall Steam review score: the game's all-time positive ratio, neutral at 80%, smoothed so tiny review counts can't hit the extremes. |
 | **P** | ≥ $0.99 | Current US price from the Steam store. Free games use a $0.99 floor. |
 
 ## Setup
